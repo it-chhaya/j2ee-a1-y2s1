@@ -60,7 +60,11 @@ public class ProductDaoImpl implements ProductDao {
         // Create statement object
         PreparedStatement pstmt = conn.prepareStatement(SQL);
         pstmt.setString(1, code);
-        return pstmt.execute(SQL);
+        ResultSet rs = pstmt.executeQuery();
+        if (rs.next())
+            return rs.getBoolean("exists");
+        else
+            return false;
     }
 
 
@@ -133,4 +137,16 @@ public class ProductDaoImpl implements ProductDao {
         return productList;
     }
 
+
+    @Override
+    public int deleteByCode(String code) throws SQLException {
+        final String SQL = """
+                DELETE
+                FROM products
+                WHERE code = ?
+                """;
+        PreparedStatement pstmt = conn.prepareStatement(SQL);
+        pstmt.setString(1, code);
+        return pstmt.executeUpdate();
+    }
 }

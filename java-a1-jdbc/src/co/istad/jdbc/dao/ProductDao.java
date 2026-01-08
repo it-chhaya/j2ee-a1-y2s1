@@ -38,4 +38,9 @@ public interface ProductDao {
     // 3. Parameters
     List<Product> findAll() throws SQLException;
 
+
+    // 1. Operation: Delete a record by code
+    // 2. Expected return value -> affected row number
+    // 3. Parameters: code
+    int deleteByCode(String code) throws SQLException;
 }
