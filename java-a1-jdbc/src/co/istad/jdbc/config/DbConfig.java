@@ -27,6 +27,7 @@ public class DbConfig {
                 String password = "qwer";
 
                 conn = DriverManager.getConnection(url, user, password);
+                conn.setAutoCommit(false);
             } catch (ClassNotFoundException e) {
                 System.out.println("class not found: " + e.getMessage());
             } catch (SQLException e) {

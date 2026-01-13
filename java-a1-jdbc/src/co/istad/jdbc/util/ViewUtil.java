@@ -15,7 +15,7 @@ public class ViewUtil {
         table.setColumnWidth(0, 50, 100);
         table.addCell("Application Menu", cellStyle);
         table.addCell("1)List All  2)Search  3)Add new  4)Update", cellStyle);
-        table.addCell("5)Delete  0)Exit", cellStyle);
+        table.addCell("5)Delete  6)Delete Multiple  0)Exit", cellStyle);
         print(table.render(), true);
     }
 

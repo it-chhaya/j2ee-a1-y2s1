@@ -84,7 +84,18 @@ public class ProductDaoImpl implements ProductDao {
         pstmt.setInt(3, product.getQty());
         pstmt.setString(4, code);
 
-        return pstmt.executeUpdate();
+        // Set auto commit = false
+        // Create local transaction
+        conn.setAutoCommit(false);
+
+        int affectedRow = pstmt.executeUpdate();
+        System.out.println("Affected row: " + affectedRow);
+
+        // Save local transaction
+        if (product.getQty() > 1000)
+            conn.commit();
+
+        return affectedRow;
     }
 
 
@@ -115,9 +126,11 @@ public class ProductDaoImpl implements ProductDao {
         Statement stmt = conn.createStatement();
 
         // Step 5: Execute SQL or Query
+        // DESC = Descending (10->1, Z->A) | ASC = Ascending (1->10, A->Z)
         final String SQL = """
                 SELECT *
                 FROM products
+                ORDER BY name, price DESC
                 """;
         ResultSet rs = stmt.executeQuery(SQL);
 

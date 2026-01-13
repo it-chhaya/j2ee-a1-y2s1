@@ -8,6 +8,8 @@ import co.istad.jdbc.util.InputUtil;
 import co.istad.jdbc.util.ViewUtil;
 
 import java.math.BigDecimal;
+import java.sql.Connection;
+import java.sql.SQLException;
 import java.util.List;
 
 public class JdbcProgram {
@@ -17,6 +19,7 @@ public class JdbcProgram {
         DbConfig.init();
         // Init service object
         ProductService productService = new ProductServiceImpl();
+        Connection conn = DbConfig.getInstance();
 
         do {
             ViewUtil.printMenu();
@@ -76,6 +79,34 @@ public class JdbcProgram {
                             ViewUtil.printHeader("Product deleted successfully");
                         } catch (RuntimeException e) {
                             ViewUtil.printHeader(e.getMessage());
+                        }
+                    } else {
+                        ViewUtil.print("Delete cancelled", true);
+                    }
+                }
+                case 6 -> {
+                    ViewUtil.printHeader("Delete products by code");
+                    String code = InputUtil.getText("Enter code [, for delimiter]: ");
+                    ViewUtil.print("Are you sure to delete?", true);
+                    String confirm = InputUtil.getText("[Y/n]");
+                    if (confirm.equalsIgnoreCase("y")) {
+                        // Call logic from service
+                        try {
+                            String[] codes = code.split(",");
+                            for (String c : codes) {
+                                productService.deleteByCode(c);
+                            }
+                            conn.commit();
+                            ViewUtil.printHeader("Products deleted successfully");
+                        } catch (RuntimeException e) {
+                            ViewUtil.printHeader(e.getMessage());
+                            try {
+                                conn.rollback();
+                            } catch (SQLException ex) {
+                                throw new RuntimeException(ex);
+                            }
+                        } catch (SQLException e) {
+                            ViewUtil.printHeader("SQL errored: " + e.getMessage());
                         }
                     } else {
                         ViewUtil.print("Delete cancelled", true);
